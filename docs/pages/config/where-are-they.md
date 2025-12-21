@@ -40,10 +40,16 @@ which in its turn contains the contents of the Volume. Two of these contain the 
 `data` and `config` folders. **You have to manually find them.**
 
 :::tip
-If you can, use a tool like [WizFile](https://antibody-software.com/wizfile/download) 
-to quickly find these folders.
-:::info NOTE
-This won't work for WSL!
+Open Bash or a Shell in the `volumes` directory and use the `find` command 
+as follows to quickly find them:
+##### Config
+```bash
+$ find . -name krafter.json5
+```
+##### Database
+```bash
+$ find . -name krafter.sqlite
+```
 :::
 
 ```

@@ -83,29 +83,45 @@ is started.
 ### Building the image
 You can then build the image as usual:
 ```bash
-$ docker build ./ -t tag
+$ docker build ./ -t <tag>
 ```
 ::: info NOTE
 On some implementations of Docker, the `./` value is not needed.
 :::
+
+### Adding environment values
+Before we can run the image, we need to give our bot a few environment values,
+most notably `TOKEN` and `DISCORD_LOGGER_URL`. Make a `.env` file in the location
+you're going to run the `docker run` command, if you use Docker Compose, you should
+place it next to your `compose.yaml`.
+
+```properties
+TOKEN=...
+DISCORD_LOGGER_URL=https://discord.com/api/webhooks/...
+```
+> [!IMPORTANT]
+> It's very important to add these variables when you run the `run` command. At the moment, Docker
+> does not let you modify these env values after the container has been made.
+>
+> However, Docker Compose does let you change the variables by simply changing them in
+> the `.env` file next to the `compose.yaml`.
+> 
+> For the seasoned user: you may use Secrets if you're able to.
 
 ## Running the image
 After you've successfully built your image, you can run the following command to
 initiate a container and run the bot. It is suggested to run this container once, and then 
 exit it to [configure your bot](../config).
 ```bash
-$ docker run --env=TOKEN=<token> --env=DISCORD_LOGGER_URL=<webhook> -d <tag>
+$ docker run --env-file .env --restart always -d --name krafter-bot <tag>
 ```
-> [!IMPORTANT]
-> It's very important to add these `--env` variables when you run the `run` command. At the moment, Docker
-> does not let you modify these env values after the container has been made.  
-> 
-> For the seasoned user: you may use Secrets if you're able to, but you will still need to use
-> these `--env` options to point to them.  
-> 
-> Alternatively, Docker Compose does let you define environment values apart from the `run` command.
-> While we still suggest using this approach as it is tested, if using that works for you,
-> feel free to.
+:::warning
+Docker Daemon automatically restarts the bot if it encounters a failure or if something else
+caused it to stop. It won't restart if you manually stop it. 
+
+Because of this, you should NOT use `systemd` or something similar, as this can create
+conflicts between the Docker Daemon and your system.
+:::
 
 ## Finalising
 Ensure your bot is online by checking it in Discord, if it displays the following status,
